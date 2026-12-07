@@ -111,7 +111,11 @@ file's headers, and then dereferences a null section pointer.
 offset. Wine ignores the field (the section has no file data), and the wrapper's
 parser then works. The untouched file is kept beside it as `user32.dll.orig`.
 A Wine upgrade rewrites the prefix's DLLs, so the launcher runs the fix on every
-start; it does nothing when the file is already patched.
+start; it does nothing when the file is already patched. The first start after an
+upgrade is when Wine rewrites them (it updates the prefix when `.update-timestamp`
+no longer matches the mtime of `wine.inf`), so the launcher runs that update
+itself with `wineboot --update` before patching. Otherwise the update would run
+inside `wine PL9.exe`, after the fix, and PL9 would crash once.
 
 ### 2. "Hardware Key not found!" — Wine cannot see the key
 
@@ -160,7 +164,7 @@ WINEDEBUG=err+all,+msgbox pl9
 
 | Symptom | Likely cause |
 | --- | --- |
-| Page fault at `029072CD` again | Started without the launcher, or `user32.dll` was replaced and not re-patched. |
+| Page fault at `029072CD` again | Started without the launcher, or `user32.dll` was replaced and not re-patched. Starting it again through the launcher re-patches it. |
 | "Hardware Key not found!" | Key unplugged, bridge service not running, or `hid.dll` missing from the PL9 folder. |
 | Bridge service fails right after plugging in | See `journalctl -u 'rockey-hid-bridge@*'`. |
 
